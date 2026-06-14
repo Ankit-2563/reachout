@@ -114,6 +114,74 @@ export default function DashboardPage() {
     ? Math.round(jobs.reduce((acc, j) => acc + j.match_score, 0) / jobs.length)
     : 71; // fallback mockup score if no jobs yet
 
+  // Generate dynamic stats of last 8 months ending in current month
+  const monthsData = (() => {
+    interface MonthStat {
+      name: string;
+      fullName: string;
+      monthNum: number;
+      year: number;
+      count: number;
+      avgMatch: number;
+      isHighlighted: boolean;
+    }
+    const months: MonthStat[] = [];
+    const date = new Date();
+    // Start 7 months ago
+    date.setMonth(date.getMonth() - 7);
+    for (let i = 0; i < 8; i++) {
+      months.push({
+        name: date.toLocaleString('default', { month: 'short' }),
+        fullName: date.toLocaleString('default', { month: 'long', year: 'numeric' }),
+        monthNum: date.getMonth(),
+        year: date.getFullYear(),
+        count: 0,
+        avgMatch: 0,
+        isHighlighted: i === 7, // Highlight current month (the last item in sliding window)
+      });
+      date.setMonth(date.getMonth() + 1);
+    }
+
+    // Populate counts and total matches
+    jobs.forEach((job) => {
+      const jobDate = new Date(job.created_at);
+      const jobMonth = jobDate.getMonth();
+      const jobYear = jobDate.getFullYear();
+      const slot = months.find((m) => m.monthNum === jobMonth && m.year === jobYear);
+      if (slot) {
+        slot.count += 1;
+        slot.avgMatch += job.match_score;
+      }
+    });
+
+    // Compute average matches
+    months.forEach((slot) => {
+      if (slot.count > 0) {
+        slot.avgMatch = Math.round(slot.avgMatch / slot.count);
+      } else {
+        slot.avgMatch = 0;
+      }
+    });
+
+    return months;
+  })();
+
+  const maxCount = Math.max(...monthsData.map((m) => m.count), 0);
+  const topVal = maxCount > 0 ? Math.ceil(maxCount / 5) * 5 : 5; // round to nearest multiple of 5 (min 5)
+  const yAxisLabels = [
+    `${topVal}`,
+    `${Math.round(topVal * 0.8)}`,
+    `${Math.round(topVal * 0.6)}`,
+    `${Math.round(topVal * 0.4)}`,
+    `${Math.round(topVal * 0.2)}`,
+    '0'
+  ];
+
+  const getBarHeight = (count: number) => {
+    if (count === 0) return 0;
+    return (count / topVal) * 100;
+  };
+
   // Filter and sort jobs locally
   const filteredJobs = jobs.filter((job) => {
     const matchesSearch =
@@ -297,12 +365,9 @@ export default function DashboardPage() {
           <div className="flex gap-4 h-48 items-start pt-4 relative">
             {/* Y Axis Labels */}
             <div className="flex flex-col justify-between text-[9px] font-bold text-zinc-400 h-36 pr-1 select-none text-right w-7">
-              <span>40k</span>
-              <span>30k</span>
-              <span>20k</span>
-              <span>10k</span>
-              <span>5k</span>
-              <span>0k</span>
+              {yAxisLabels.map((label, idx) => (
+                <span key={idx}>{label}</span>
+              ))}
             </div>
 
             {/* Grid & Bars Container */}
@@ -316,69 +381,63 @@ export default function DashboardPage() {
 
               {/* Month Columns */}
               <div className="absolute inset-0 flex justify-between items-end px-4">
-                {[
-                  { name: 'May', value: 65, display: '25' },
-                  { name: 'Jun', value: 30, display: '10' },
-                  { name: 'Jul', value: 40, display: '15' },
-                  { name: 'Aug', value: 70, display: '44', isHighlighted: true },
-                  { name: 'Sep', value: 25, display: '12' },
-                  { name: 'Oct', value: 50, display: '20' },
-                  { name: 'Nov', value: 75, display: '30' },
-                  { name: 'Dec', value: 45, display: '18' },
-                ].map((item) => (
-                  <div key={item.name} className="flex flex-col items-center gap-2 h-full justify-end relative group/bar">
-                    {/* Rounded vertical track (mockup capsule) */}
-                    <div className="w-8.5 h-30 bg-[#f4f6f8] rounded-full overflow-hidden flex flex-col justify-end relative border border-zinc-100/50">
-                      {/* Active value fill */}
-                      <div
-                        className={`w-full rounded-b-full transition-all duration-500`}
-                        style={{
-                          height: `${item.value}%`,
-                          background: item.isHighlighted
-                            ? 'repeating-linear-gradient(45deg, #7393b3, #7393b3 6px, #557290 6px, #557290 12px)'
-                            : '#eef1f4',
-                        }}
-                      />
-
-                      {/* Highlight indicator dot (matches mockup blue dot at the top of active fill) */}
-                      {item.isHighlighted && (
+                {monthsData.map((item) => {
+                  const barHeight = getBarHeight(item.count);
+                  return (
+                    <div key={item.name} className="flex flex-col items-center gap-2 h-full justify-end relative group/bar">
+                      {/* Rounded vertical track (mockup capsule) */}
+                      <div className="w-8.5 h-30 bg-[#f4f6f8] rounded-full overflow-hidden flex flex-col justify-end relative border border-zinc-100/50">
+                        {/* Active value fill */}
                         <div
-                          className="absolute w-2.5 h-2.5 bg-[#7393b3] border-2 border-white rounded-full -translate-x-1/2 shadow-xs"
+                          className={`w-full rounded-b-full transition-all duration-500`}
                           style={{
-                            left: '50%',
-                            bottom: `calc(${item.value}% - 5px)`,
+                            height: `${barHeight}%`,
+                            background: item.isHighlighted
+                              ? 'repeating-linear-gradient(45deg, #7393b3, #7393b3 6px, #557290 6px, #557290 12px)'
+                              : '#eef1f4',
                           }}
                         />
+
+                        {/* Highlight indicator dot (matches mockup blue dot at the top of active fill) */}
+                        {item.isHighlighted && barHeight > 0 && (
+                          <div
+                            className="absolute w-2.5 h-2.5 bg-[#7393b3] border-2 border-white rounded-full -translate-x-1/2 shadow-xs"
+                            style={{
+                              left: '50%',
+                              bottom: `calc(${barHeight}% - 5px)`,
+                            }}
+                          />
+                        )}
+                      </div>
+                      
+                      {/* X-axis label */}
+                      <span className={`text-[10px] font-bold ${item.isHighlighted ? 'text-zinc-900' : 'text-zinc-400'}`}>
+                        {item.name}
+                      </span>
+
+                      {/* Tooltip Float Hover August (Matches Mockup) */}
+                      {item.isHighlighted && (
+                        <div className="absolute bottom-[112%] left-1/2 -translate-x-1/2 bg-white border border-zinc-200/80 shadow-lg rounded-xl p-3.5 text-xs w-[145px] z-10 animate-fade-in pointer-events-none border-t-[#7393b3] border-t-2">
+                          <p className="font-extrabold text-zinc-900 mb-1.5">{item.fullName}</p>
+                          <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-500 py-0.5">
+                            <span className="flex items-center gap-1.5">
+                              <span className="w-2 h-2 rounded-full bg-zinc-200 inline-block"></span>
+                              Total Leads
+                            </span>
+                            <span className="font-bold text-zinc-800">{item.count}</span>
+                          </div>
+                          <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-500 py-0.5">
+                            <span className="flex items-center gap-1.5">
+                              <span className="w-2 h-2 rounded-full bg-[#7393b3] inline-block"></span>
+                              Avg Match
+                            </span>
+                            <span className="font-bold text-[#7393b3]">{item.avgMatch}%</span>
+                          </div>
+                        </div>
                       )}
                     </div>
-                    
-                    {/* X-axis label */}
-                    <span className={`text-[10px] font-bold ${item.isHighlighted ? 'text-zinc-900' : 'text-zinc-400'}`}>
-                      {item.name}
-                    </span>
-
-                    {/* Tooltip Float Hover August (Matches Mockup) */}
-                    {item.isHighlighted && (
-                      <div className="absolute bottom-[112%] left-1/2 -translate-x-1/2 bg-white border border-zinc-200/80 shadow-lg rounded-xl p-3.5 text-xs w-[145px] z-10 animate-fade-in pointer-events-none border-t-[#7393b3] border-t-2">
-                        <p className="font-extrabold text-zinc-900 mb-1.5">August 2026</p>
-                        <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-500 py-0.5">
-                          <span className="flex items-center gap-1.5">
-                            <span className="w-2 h-2 rounded-full bg-zinc-200 inline-block"></span>
-                            Total Leads
-                          </span>
-                          <span className="font-bold text-zinc-800">44</span>
-                        </div>
-                        <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-500 py-0.5">
-                          <span className="flex items-center gap-1.5">
-                            <span className="w-2 h-2 rounded-full bg-[#7393b3] inline-block"></span>
-                            Avg Match
-                          </span>
-                          <span className="font-bold text-[#7393b3]">82%</span>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           </div>
