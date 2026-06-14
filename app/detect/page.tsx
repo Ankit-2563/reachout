@@ -254,16 +254,16 @@ export default function DetectPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-zinc-100">Detect Job</h1>
+        <h1 className="text-2xl font-bold text-zinc-900 tracking-tight">Detect Job</h1>
         <p className="text-sm text-zinc-500 mt-0.5">Copy a WhatsApp message and the app auto-reads it — or paste manually below</p>
       </div>
 
       {/* ── Terminal-style Input ────────────────────────────────── */}
       <InputGroup className="w-full">
         {/* Header bar */}
-        <InputGroupAddon align="block-start" className="border-b border-zinc-800">
-          <InputGroupText className="font-mono font-medium text-zinc-300">
-            <IconBrandWhatsapp size={15} className="text-emerald-400" />
+        <InputGroupAddon align="block-start" className="border-zinc-200">
+          <InputGroupText className="font-mono font-semibold text-zinc-600">
+            <IconBrandWhatsapp size={15} className="text-emerald-600" />
             whatsapp_message.txt
           </InputGroupText>
           <div className="ml-auto flex items-center gap-0.5">
@@ -312,7 +312,7 @@ export default function DetectPage() {
         />
 
         {/* Footer bar */}
-        <InputGroupAddon align="block-end" className="border-t border-zinc-800">
+        <InputGroupAddon align="block-end" className="border-zinc-200">
           <InputGroupText>
             {message.length > 0
               ? `${message.length} chars · ${message.trim().split(/\s+/).filter(Boolean).length} words`
@@ -321,7 +321,7 @@ export default function DetectPage() {
           <InputGroupButton
             size="sm"
             variant="default"
-            className="ml-auto bg-violet-600 hover:bg-violet-500 text-white border-0"
+            className="ml-auto bg-[#7393b3] hover:bg-[#5f7b97] text-white border-0 shadow-xs px-4 py-2 rounded-xl"
             onClick={handleDetect}
             disabled={detecting || !message.trim()}
             title="Detect Job (⌘↵)"
@@ -340,10 +340,10 @@ export default function DetectPage() {
         <div className="space-y-4">
           {/* Not a job */}
           {!result.isJob && !result.error && (
-            <div className="rounded-xl border border-zinc-700 bg-zinc-900/40 px-5 py-6 flex items-center gap-3">
-              <AlertTriangle className="w-5 h-5 text-zinc-500 shrink-0" />
+            <div className="rounded-2xl border border-zinc-200 bg-white px-5 py-6 flex items-center gap-3 shadow-xs">
+              <AlertTriangle className="w-5 h-5 text-zinc-400 shrink-0" />
               <div>
-                <p className="text-sm font-medium text-zinc-300">Not a target job post</p>
+                <p className="text-sm font-semibold text-zinc-800">Not a target job post</p>
                 <p className="text-xs text-zinc-500 mt-0.5">This message is not for UI/UX, Frontend, Backend, Full Stack, or Graphic Design roles.</p>
               </div>
             </div>
@@ -351,8 +351,8 @@ export default function DetectPage() {
 
           {/* Error */}
           {result.error && (
-            <div className="rounded-xl border border-red-800/50 bg-red-950/30 px-5 py-4">
-              <p className="text-sm text-red-400">{result.error}</p>
+            <div className="rounded-2xl border border-red-250 bg-red-50 px-5 py-4 shadow-xs">
+              <p className="text-sm text-red-700 font-semibold">{result.error}</p>
             </div>
           )}
 
@@ -360,30 +360,30 @@ export default function DetectPage() {
           {result.isJob && (
             <div className="space-y-4">
               {/* Extracted info */}
-              <div className="rounded-xl bg-zinc-900/60 border border-zinc-800 p-5 space-y-4">
+              <div className="rounded-2xl bg-white border border-zinc-200 p-5 space-y-4 shadow-sm">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                  <span className="text-sm font-semibold text-emerald-400">Job Detected</span>
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                  <span className="text-sm font-bold text-emerald-600">Job Detected</span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4 text-sm">
                   <div>
-                    <span className="text-xs text-zinc-500 uppercase tracking-wider">Role</span>
-                    <p className="text-zinc-100 font-medium mt-1">{result.role ?? '—'}</p>
+                    <span className="text-xs text-zinc-400 font-semibold uppercase tracking-wider">Role</span>
+                    <p className="text-zinc-850 font-bold mt-1">{result.role ?? '—'}</p>
                   </div>
                   <div>
-                    <span className="text-xs text-zinc-500 uppercase tracking-wider">Company</span>
-                    <p className="text-zinc-100 font-medium mt-1">{result.company ?? '—'}</p>
+                    <span className="text-xs text-zinc-400 font-semibold uppercase tracking-wider">Company</span>
+                    <p className="text-zinc-850 font-bold mt-1">{result.company ?? '—'}</p>
                   </div>
                   <div className="col-span-2">
-                    <span className="text-xs text-zinc-500 uppercase tracking-wider">Recruiter Contact</span>
-                    <p className="text-zinc-100 font-medium mt-1">{result.recruiterContact ?? '—'}</p>
+                    <span className="text-xs text-zinc-400 font-semibold uppercase tracking-wider">Recruiter Contact</span>
+                    <p className="text-zinc-850 font-bold mt-1">{result.recruiterContact ?? '—'}</p>
                   </div>
                   <div className="col-span-2">
-                    <span className="text-xs text-zinc-500 uppercase tracking-wider">Skills Required</span>
+                    <span className="text-xs text-zinc-400 font-semibold uppercase tracking-wider">Skills Required</span>
                     <div className="flex flex-wrap gap-1.5 mt-1.5">
                       {(result.skillsRequired ?? []).map((s) => (
-                        <span key={s} className="px-2 py-0.5 bg-zinc-800 border border-zinc-700 rounded-md text-xs text-zinc-300">{s}</span>
+                        <span key={s} className="px-2.5 py-0.5 bg-zinc-100 border border-zinc-200/60 rounded-lg text-xs text-zinc-700 font-semibold">{s}</span>
                       ))}
                     </div>
                   </div>
@@ -392,8 +392,8 @@ export default function DetectPage() {
 
               {/* Match score */}
               {result.resumeIndexed ? (
-                <div className="rounded-xl bg-zinc-900/60 border border-zinc-800 p-5">
-                  <h3 className="text-sm font-semibold text-zinc-200 mb-3">Resume Match</h3>
+                <div className="rounded-2xl bg-white border border-zinc-200 p-5 shadow-sm">
+                  <h3 className="text-sm font-bold text-zinc-800 mb-3">Resume Match</h3>
                   <MatchScore
                     score={result.matchScore ?? 0}
                     matchedSkills={result.matchedSkills ?? []}
@@ -401,27 +401,27 @@ export default function DetectPage() {
                   />
                 </div>
               ) : (
-                <div className="rounded-xl border border-amber-800/40 bg-amber-950/20 px-4 py-3 text-sm text-amber-400">
-                  ⚠ Resume not indexed yet — match score unavailable. Run <code className="bg-amber-950/50 px-1.5 py-0.5 rounded border border-amber-800/60 font-mono text-xs">bun run db:index</code> to index your resume.
+                <div className="rounded-2xl border border-amber-250 bg-amber-50 px-4 py-3.5 text-sm text-amber-800 font-medium">
+                  ⚠ Resume not indexed yet — match score unavailable. Run <code className="bg-amber-100 px-1.5 py-0.5 rounded border border-amber-300 font-mono text-xs text-amber-900">bun run db:index</code> to index your resume.
                 </div>
               )}
 
               {/* Email section */}
-              <div className="rounded-xl bg-zinc-900/60 border border-zinc-800 p-5 space-y-4">
+              <div className="rounded-2xl bg-white border border-zinc-200 p-5 space-y-4 shadow-sm">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-semibold text-zinc-200">Generated Email</h3>
+                  <h3 className="text-sm font-bold text-zinc-800">Generated Email</h3>
                   <button
                     onClick={() => handleGenerateEmail()}
                     disabled={generatingEmail}
-                    className="text-xs text-violet-400 hover:text-violet-300 flex items-center gap-1 disabled:opacity-50"
+                    className="text-xs text-[#7393b3] hover:text-[#5f7b97] font-semibold flex items-center gap-1 disabled:opacity-50"
                   >
                     {generatingEmail ? <Loader2 className="w-3 h-3 animate-spin" /> : '↺'} Regenerate
                   </button>
                 </div>
 
                 {generatingEmail ? (
-                  <div className="flex items-center justify-center py-10 gap-3 text-zinc-500">
-                    <Loader2 className="w-5 h-5 animate-spin text-violet-500" />
+                  <div className="flex items-center justify-center py-10 gap-3 text-zinc-400 font-medium">
+                    <Loader2 className="w-5 h-5 animate-spin text-[#7393b3]" />
                     <span className="text-sm">Generating RAG-grounded email…</span>
                   </div>
                 ) : email ? (
@@ -437,7 +437,7 @@ export default function DetectPage() {
                         onClick={handleSaveOnly}
                         disabled={saving}
                         variant="outline"
-                        className="border-zinc-700 text-zinc-300 hover:bg-zinc-800 gap-2"
+                        className="border-zinc-200 text-zinc-700 hover:bg-zinc-50 hover:text-zinc-950 rounded-xl"
                       >
                         {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                         Save Only
@@ -445,13 +445,13 @@ export default function DetectPage() {
                       <Button
                         onClick={handleSaveAndSend}
                         disabled={sending}
-                        className="bg-emerald-700 hover:bg-emerald-600 text-white gap-2"
+                        className="bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl gap-2"
                       >
                         {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                         Save & Send
                       </Button>
                       {savedJobId && (
-                        <a href={`/jobs/${savedJobId}`} className="text-xs text-violet-400 hover:underline ml-auto">
+                        <a href={`/jobs/${savedJobId}`} className="text-xs text-[#7393b3] hover:underline ml-auto font-semibold">
                           View saved job →
                         </a>
                       )}

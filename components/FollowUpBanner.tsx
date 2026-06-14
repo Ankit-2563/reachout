@@ -59,44 +59,44 @@ export function FollowUpBanner({ followUps, onDismiss, onSent }: FollowUpBannerP
   };
 
   return (
-    <div className="mb-6 rounded-xl border border-amber-700/50 bg-amber-950/30 overflow-hidden">
+    <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50/50 overflow-hidden shadow-xs">
       <div className="flex items-center justify-between px-4 py-3">
         <div className="flex items-center gap-2">
-          <div className="w-2 h-2 bg-amber-400 rounded-full animate-pulse" />
-          <Bell className="w-4 h-4 text-amber-400" />
-          <span className="text-sm font-semibold text-amber-300">
+          <div className="w-2 h-2 bg-amber-500 rounded-full animate-pulse" />
+          <Bell className="w-4 h-4 text-amber-600" />
+          <span className="text-sm font-bold text-amber-800">
             {followUps.length} follow-up{followUps.length > 1 ? 's' : ''} ready to send
           </span>
-          <span className="text-xs text-amber-500">— no reply in 5+ days</span>
+          <span className="text-xs text-amber-600 font-medium">— no reply in 5+ days</span>
         </div>
         <button
           onClick={() => { setDismissed(true); onDismiss?.(); }}
-          className="text-zinc-500 hover:text-zinc-300 transition-colors"
+          className="text-amber-500 hover:text-amber-700 transition-colors"
         >
           <X className="w-4 h-4" />
         </button>
       </div>
 
-      <div className="border-t border-amber-900/40 divide-y divide-amber-900/20">
+      <div className="border-t border-amber-200/60 divide-y divide-amber-200/40">
         {followUps.map((fu) => (
           <div key={fu.jobId} className="px-4 py-3 space-y-2">
             <div className="flex items-center justify-between">
               <div>
-                <span className="text-sm font-medium text-zinc-200">{fu.company ?? 'Company'}</span>
-                <span className="text-xs text-zinc-500 ml-2">· {fu.role}</span>
+                <span className="text-sm font-bold text-zinc-800">{fu.company ?? 'Company'}</span>
+                <span className="text-xs text-zinc-400 font-semibold ml-2">· {fu.role}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-7 text-xs text-amber-400 hover:text-amber-200 hover:bg-amber-900/30"
+                  className="h-7 text-xs text-amber-800 hover:text-amber-900 hover:bg-amber-100/50 rounded-lg font-bold"
                   onClick={() => setExpanded(expanded === fu.jobId ? null : fu.jobId)}
                 >
                   {expanded === fu.jobId ? 'Hide' : 'Preview'}
                 </Button>
                 <Button
                   size="sm"
-                  className="h-7 text-xs bg-amber-600 hover:bg-amber-500 text-white"
+                  className="h-7 text-xs bg-amber-600 hover:bg-amber-700 text-white rounded-lg shadow-xs font-semibold"
                   disabled={sending === fu.jobId}
                   onClick={() => handleSend(fu, '')}
                 >
@@ -107,8 +107,8 @@ export function FollowUpBanner({ followUps, onDismiss, onSent }: FollowUpBannerP
             </div>
 
             {expanded === fu.jobId && (
-              <div className="bg-zinc-900/60 rounded-lg p-3 text-xs text-zinc-300 font-mono leading-relaxed whitespace-pre-wrap border border-zinc-800">
-                <div className="text-zinc-500 mb-1 font-sans">Subject: {fu.subject}</div>
+              <div className="bg-amber-50 border border-amber-200/60 rounded-xl p-3 text-xs text-zinc-700 font-mono leading-relaxed whitespace-pre-wrap">
+                <div className="text-amber-800 mb-1 font-sans font-bold">Subject: {fu.subject}</div>
                 {fu.body}
               </div>
             )}

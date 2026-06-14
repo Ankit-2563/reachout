@@ -19,17 +19,17 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0d0d14',
-  colorScheme: 'dark',
+  themeColor: '#f4f6f8',
+  colorScheme: 'light',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
-      <body className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html lang="en" suppressHydrationWarning>
+      <body className={`${geistSans.variable} ${geistMono.variable} font-sans`}>
         <div className="min-h-dvh flex flex-col">
           <NavBar />
-          <main className="flex-1 max-w-5xl mx-auto w-full px-4 pb-8 pt-6">
+          <main className="flex-1 max-w-7xl mx-auto w-full px-6 pb-10 pt-8">
             {children}
           </main>
         </div>
