@@ -1,4 +1,4 @@
-import nodemailer from 'nodemailer';
+import nodemailer, { Transporter } from 'nodemailer';
 
 export interface SendEmailInput {
   to: string;
@@ -18,7 +18,13 @@ export interface SendEmailError {
 
 export type SendResult = SendEmailResult | SendEmailError;
 
-function createTransport() {
+let cachedTransporter: Transporter | null = null;
+
+function getTransporter(): Transporter {
+  if (cachedTransporter) {
+    return cachedTransporter;
+  }
+
   const user = process.env.GMAIL_USER;
   const pass = process.env.GMAIL_APP_PASSWORD;
 
@@ -26,10 +32,15 @@ function createTransport() {
     throw new Error('Gmail credentials not configured. Go to Settings to add GMAIL_USER and GMAIL_APP_PASSWORD.');
   }
 
-  return nodemailer.createTransport({
+  cachedTransporter = nodemailer.createTransport({
     service: 'gmail',
+    pool: true, // Use SMTP connection pooling to keep connections open and speed up delivery
+    maxConnections: 5,
+    maxMessages: 100,
     auth: { user, pass },
   });
+
+  return cachedTransporter;
 }
 
 export async function sendEmail(input: SendEmailInput): Promise<SendResult> {
@@ -44,7 +55,7 @@ export async function sendEmail(input: SendEmailInput): Promise<SendResult> {
   }
 
   try {
-    const transporter = createTransport();
+    const transporter = getTransporter();
     const plainTextBody = input.body.replace(
       /<a\s+href="([^"]+)">([^<]+)<\/a>/gi,
       '$2 ($1)'
@@ -76,7 +87,7 @@ export async function sendEmail(input: SendEmailInput): Promise<SendResult> {
 
 export async function verifyGmailConfig(): Promise<{ ok: boolean; error?: string }> {
   try {
-    const transporter = createTransport();
+    const transporter = getTransporter();
     await transporter.verify();
     return { ok: true };
   } catch (err: unknown) {
@@ -84,3 +95,4 @@ export async function verifyGmailConfig(): Promise<{ ok: boolean; error?: string
     return { ok: false, error: e.message };
   }
 }
+
